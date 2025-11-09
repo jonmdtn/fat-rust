@@ -12,3 +12,4 @@ poem-openapi = { version = "5", features = ["swagger-ui", "rapidoc", "redoc"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "2"

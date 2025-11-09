@@ -1,29 +1,29 @@
 use crate::models::{ApiResponse, IcdCode};
-use reqwest;
 use std::sync::Arc;
 
-const BASE_URL: &str = "https://fat.kote.helsedirektoratet.no/api/code-systems/ICD10";
 const MAX_PAGE_SIZE: u32 = 5000;
 const MAX_CONCURRENT_REQUESTS: usize = 10;
 
 pub struct IcdClient {
     client: reqwest::Client,
+    base_url: String,
 }
 
 impl IcdClient {
-    pub fn new() -> Self {
+    pub fn new(base_url: String) -> Self {
         Self {
             client: reqwest::Client::builder()
                 .pool_max_idle_per_host(MAX_CONCURRENT_REQUESTS)
                 .build()
                 .expect("Failed to build HTTP client"),
+            base_url,
         }
     }
 
     pub async fn fetch_page(&self, page_number: u32, page_size: u32) -> Result<ApiResponse, reqwest::Error> {
         let url = format!(
             "{}?includeInactive=true&pageSize={}&pageNumber={}",
-            BASE_URL, page_size, page_number
+            self.base_url, page_size, page_number
         );
 
         tracing::debug!("Fetching page {} with size {}", page_number, page_size);
@@ -60,6 +60,7 @@ impl IcdClient {
 
         // Fetch remaining pages in parallel batches
         let client = Arc::new(self.client.clone());
+        let base_url = self.base_url.clone();
 
         for chunk_start in (2..=total_pages).step_by(MAX_CONCURRENT_REQUESTS) {
             let chunk_end = (chunk_start + MAX_CONCURRENT_REQUESTS as u32 - 1).min(total_pages);
@@ -68,10 +69,11 @@ impl IcdClient {
 
             for page in chunk_start..=chunk_end {
                 let client = Arc::clone(&client);
+                let base_url = base_url.clone();
                 let task = tokio::spawn(async move {
                     let url = format!(
                         "{}?includeInactive=true&pageSize={}&pageNumber={}",
-                        BASE_URL, MAX_PAGE_SIZE, page
+                        base_url, MAX_PAGE_SIZE, page
                     );
                     client.get(&url).send().await?.json::<ApiResponse>().await
                 });
@@ -100,11 +102,5 @@ impl IcdClient {
 
         tracing::info!("Successfully fetched {} ICD codes", all_codes.len());
         Ok(all_codes)
-    }
-}
-
-impl Default for IcdClient {
-    fn default() -> Self {
-        Self::new()
     }
 }

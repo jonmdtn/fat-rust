@@ -1,4 +1,4 @@
-use crate::icd_client::IcdClient;
+use crate::client::IcdClient;
 use crate::models::IcdCode;
 use std::sync::Arc;
 use tokio::sync::RwLock;

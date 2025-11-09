@@ -1,5 +1,7 @@
 # FAT Rust Code System Proxy
 
+> Built with assistance from [Claude Code](https://claude.com/claude-code) and [OpenAI Codex](https://openai.com/index/openai-codex/)
+
 ## Overview
 This Tokio/Poem service proxies the 10 public Norwegian FAT code systems with per-system caches. Each cache is filled on first request by paging through the upstream FAT API, then served through OpenAPI-documented REST endpoints (plus Swagger/RapiDoc/ReDoc UIs).
 

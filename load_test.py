@@ -76,48 +76,54 @@ class Metrics:
             samples.append(f"[{param_str}] -> {message}")
 
 async def load_worker(
-client: httpx.AsyncClient,
-code_system: str,
-include_icpc2b: bool,
-stop_time: float,
-metrics: Metrics,
-page_sizes: List[int],
+    client: httpx.AsyncClient,
+    code_system: str,
+    include_icpc2b: bool,
+    stop_time: float,
+    metrics: Metrics,
+    page_sizes: List[int],
+    stop_event: asyncio.Event,
 ) -> None:
-    while time.perf_counter() < stop_time:
+    while not stop_event.is_set() and time.perf_counter() < stop_time:
+        if not page_sizes:
+            await asyncio.sleep(0.05)
+            continue
         page_size = random.choice(page_sizes)
         # Pick odd page numbers including invalid ones to exercise validation paths
         page_number = random.choice(
             [1, 2, 5, 10, 25, 100, 0, random.randint(150, 500)]
         )
         include_inactive = random.choice([True, False])
-    params = {
-        "page_size": str(page_size),
-        "page_number": str(page_number),
-        "include_inactive": str(include_inactive).lower(),
-    }
-    if page_size > DEFAULT_MAX_PAGE_SIZE:
-        params["allow_large_page_size"] = "true"
+        params = {
+            "page_size": str(page_size),
+            "page_number": str(page_number),
+            "include_inactive": str(include_inactive).lower(),
+        }
+        if page_size > DEFAULT_MAX_PAGE_SIZE:
+            params["allow_large_page_size"] = "true"
         if code_system == "icpc2":
             params["include_icpc2b"] = str(include_icpc2b).lower()
 
         start = time.perf_counter()
         try:
             response = await client.get(f"{BASE_URL}/{code_system}", params=params)
-            latency = time.perf_counter() - start
-            content_len = len(response.content)
-            if 200 <= response.status_code < 300:
-                metrics.record_success(response.status_code, latency, content_len)
-            else:
-                body = response.text.replace("\n", " ")
-                metrics.record_failure(
-                    response.status_code,
-                    latency,
-                    content_len,
-                    dict(params),
-                    body[:200],
-                )
         except httpx.HTTPError:
             metrics.failures += 1
+            await asyncio.sleep(random.uniform(0.01, 0.1))
+            continue
+        latency = time.perf_counter() - start
+        content_len = len(response.content)
+        if 200 <= response.status_code < 300:
+            metrics.record_success(response.status_code, latency, content_len)
+        else:
+            body = response.text.replace("\n", " ")
+            metrics.record_failure(
+                response.status_code,
+                latency,
+                content_len,
+                dict(params),
+                body[:200],
+            )
         await asyncio.sleep(random.uniform(0.01, 0.1))
 
 
@@ -284,6 +290,7 @@ async def run_load_test(args: argparse.Namespace) -> None:
                             stop_time,
                             metrics_map[label],
                             page_sizes,
+                            stop_event,
                         )
                     )
                 )
@@ -300,9 +307,12 @@ async def run_load_test(args: argparse.Namespace) -> None:
 
         await asyncio.sleep(args.duration)
         stop_event.set()
-        for worker in workers:
-            worker.cancel()
-        await asyncio.gather(*workers, return_exceptions=True)
+        results = await asyncio.gather(*workers, return_exceptions=True)
+        worker_errors = [r for r in results if isinstance(r, Exception)]
+        if worker_errors:
+            print("Worker errors encountered:")
+            for err in worker_errors[:5]:
+                print(f"  {err!r}")
 
     for label, metrics in metrics_map.items():
         summarize_metrics(label, metrics)

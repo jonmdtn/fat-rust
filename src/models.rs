@@ -49,32 +49,46 @@ pub struct IcdCode {
 
     // Optional fields (based on analysis of 22,413 records)
     /// Recommendation for additional ATC code (0.62%)
+    #[oai(skip_serializing_if_is_none)]
     pub additional_atc_code_recommended: Option<bool>,
     /// Whether an additional code is needed (31.75%)
+    #[oai(skip_serializing_if_is_none)]
     pub additional_code: Option<bool>,
     /// Tip/hint about using this code (1.02%)
+    #[oai(skip_serializing_if_is_none)]
     pub code_tip: Option<String>,
     /// Definition of the code (1.20%)
+    #[oai(skip_serializing_if_is_none)]
     pub definition: Option<String>,
     /// Exclusion criteria (9.16%)
+    #[oai(skip_serializing_if_is_none)]
     pub exclusion: Option<String>,
     /// Gender-specific code indicator (4.05%)
+    #[oai(skip_serializing_if_is_none)]
     pub gender_specific_code: Option<String>,
     /// Inclusion criteria (17.70%)
+    #[oai(skip_serializing_if_is_none)]
     pub inclusion: Option<String>,
     /// Whether this is a non-specific code (11.52%)
+    #[oai(skip_serializing_if_is_none)]
     pub non_specific_code: Option<String>,
     /// Additional notes (1.67%)
+    #[oai(skip_serializing_if_is_none)]
     pub notes: Option<String>,
     /// Reportable NPR status details (98.51%)
+    #[oai(skip_serializing_if_is_none)]
     pub reportable_npr_status: Option<ReportableNprStatus>,
     /// Whether this is a star code (4.21%)
+    #[oai(skip_serializing_if_is_none)]
     pub star_code: Option<bool>,
     /// Sword codes reference (1.73%)
+    #[oai(skip_serializing_if_is_none)]
     pub swordcodes: Option<String>,
     /// Shortened text (max 60 chars) (88.37%)
+    #[oai(skip_serializing_if_is_none)]
     pub text_max60: Option<String>,
     /// Date until which this code is valid (3.94%)
+    #[oai(skip_serializing_if_is_none)]
     pub valid_to: Option<String>,
 }
 
@@ -89,5 +103,6 @@ pub struct ReportableNprStatus {
     /// Date when this status was changed
     pub status_change_date: String,
     /// Date until which this status is valid (optional)
+    #[oai(skip_serializing_if_is_none)]
     pub valid_to: Option<String>,
 }

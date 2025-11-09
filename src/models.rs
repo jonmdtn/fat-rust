@@ -96,6 +96,8 @@ pub struct Icpc2Code {
     pub inclusion: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exclusion: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub valid_to: Option<String>,
 }
 
 /// NKPK: Norwegian Clinical Procedure Classification
@@ -350,6 +352,28 @@ impl Code {
     pub fn from_value(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value(value)
     }
+
+    pub fn is_active(&self) -> bool {
+        match self {
+            Code::Icd10(code) => code.active,
+            Code::Icpc2(code) => code.active,
+            Code::Nkpk(code) => code.active,
+            Code::Phbu(code) => code.active,
+            Code::Norpat(code) => code.active,
+            Code::Anatomisk(code) => code.active,
+            Code::Nlk(code) => code.active,
+            Code::Provemateriale(code) => code.active,
+            Code::Undersokelsesmetode(code) => code.active,
+            Code::Tekstligeresultatverdier(code) => code.active,
+        }
+    }
+
+    pub fn is_icpc2_enriched(&self) -> Option<bool> {
+        match self {
+            Code::Icpc2(code) => Some(code.is_enriched_code),
+            _ => None,
+        }
+    }
 }
 
 // ============================================================================
@@ -396,6 +420,39 @@ pub enum CodeSystem {
 }
 
 impl CodeSystem {
+    pub fn deserialize_records(
+        &self,
+        values: Vec<serde_json::Value>,
+    ) -> Result<Vec<Code>, serde_json::Error> {
+        values
+            .into_iter()
+            .map(|value| self.deserialize_single(value))
+            .collect()
+    }
+
+    pub fn to_value_vec(&self, slice: &[Code]) -> Vec<serde_json::Value> {
+        slice.iter().map(Code::to_value).collect()
+    }
+
+    fn deserialize_single(&self, value: serde_json::Value) -> Result<Code, serde_json::Error> {
+        match self {
+            Self::ICD10 => serde_json::from_value(value).map(Code::Icd10),
+            Self::ICPC2 => serde_json::from_value(value).map(Code::Icpc2),
+            Self::NKPK => serde_json::from_value(value).map(Code::Nkpk),
+            Self::PHBU => serde_json::from_value(value).map(Code::Phbu),
+            Self::NORPAT => serde_json::from_value(value).map(Code::Norpat),
+            Self::ANATOMISK => serde_json::from_value(value).map(Code::Anatomisk),
+            Self::NLK => serde_json::from_value(value).map(Code::Nlk),
+            Self::PROVEMATERIALE => serde_json::from_value(value).map(Code::Provemateriale),
+            Self::UNDERSOKELSESMETODE => {
+                serde_json::from_value(value).map(Code::Undersokelsesmetode)
+            }
+            Self::TEKSTLIGERESULTATVERDIER => {
+                serde_json::from_value(value).map(Code::Tekstligeresultatverdier)
+            }
+        }
+    }
+
     /// Parse code system from string
     pub fn from_str(s: &str) -> Option<Self> {
         match s.to_uppercase().as_str() {

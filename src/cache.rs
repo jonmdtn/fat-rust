@@ -62,13 +62,8 @@ impl IcdCache {
 
         *self.state.write().await = CacheState::Loading;
 
-        match self.client.fetch_all_pages().await {
-            Ok(responses) => {
-                let mut all_codes = Vec::new();
-                for response in responses {
-                    all_codes.extend(response.data);
-                }
-
+        match self.client.fetch_all_codes().await {
+            Ok(all_codes) => {
                 let total_count = all_codes.len();
                 *self.data.write().await = all_codes;
                 *self.state.write().await = CacheState::Ready;
@@ -88,13 +83,8 @@ impl IcdCache {
     pub async fn refresh(&self) -> Result<(), String> {
         tracing::info!("Refreshing ICD-10 cache");
 
-        match self.client.fetch_all_pages().await {
-            Ok(responses) => {
-                let mut all_codes = Vec::new();
-                for response in responses {
-                    all_codes.extend(response.data);
-                }
-
+        match self.client.fetch_all_codes().await {
+            Ok(all_codes) => {
                 let total_count = all_codes.len();
 
                 // Atomic swap - no downtime

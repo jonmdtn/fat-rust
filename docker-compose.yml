@@ -12,5 +12,5 @@ services:
       resources:
         limits:
           cpus: "0.5"    # simulate constrained CPU
-          memory: 512m  # profile 1: Azure Functions Linux Consumption Plan
-    memswap_limit: 512m  # no swap, fail fast like serverless
+          memory: 128m  # profile 1: Cloudflare Workers limit
+    memswap_limit: 128m  # no swap, fail fast like serverless

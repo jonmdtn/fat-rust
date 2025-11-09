@@ -5,6 +5,8 @@
 ## Overview
 This Tokio/Poem service proxies the 10 public Norwegian FAT code systems with per-system caches. Each cache is filled on first request by paging through the upstream FAT API, then served through OpenAPI-documented REST endpoints (plus Swagger/RapiDoc/ReDoc UIs).
 
+All code systems have fully-typed Rust structs for type-safe deserialization and mutation. See [Working with Typed Structs](docs/TYPED_STRUCTS.md) for examples.
+
 ## Requirements
 - Rust nightly toolchain (the crate targets `edition = "2024"`).
 - Cargo with network access to download crates.
@@ -40,6 +42,8 @@ docker run --rm -p 3000:3000 -e FAT_API_BASE_URL=... fat-rust
 ```
 `docker-compose.yml` exposes the same port and env variables if you prefer compose.
 
+**Build optimization**: The Dockerfile uses cargo-chef for fast rebuilds (~30s for code changes). See [Docker Build Optimization](docs/DOCKER_BUILD_OPTIMIZATION.md) for details.
+
 ## Development Workflow
 ```bash
 cargo fmt         # formatting
@@ -56,3 +60,8 @@ cargo run --bin load_test -- --help
 The perf/load helpers are thin wrappers around the Python scripts in `scripts/` and require `python3` plus the script-specific dependencies (`requests`, `httpx`, optional `psutil`).
 
 Tracing is already wired up via `tracing`/`tracing-subscriber`; set `RUST_LOG` when debugging cache behavior.
+
+## Additional Documentation
+
+- **[Working with Typed Structs](docs/TYPED_STRUCTS.md)** - Guide to using typed code system structs for type-safe deserialization
+- **[Docker Build Optimization](docs/DOCKER_BUILD_OPTIMIZATION.md)** - cargo-chef build caching and performance details

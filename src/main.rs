@@ -1,81 +1,77 @@
 pub mod models;
 pub mod icd_client;
 
-use axum::{
-    extract::Query,
-    routing::get,
-    Router,
-    Json,
-    http::StatusCode,
+use poem::{
+    listener::TcpListener,
+    middleware::{Cors, Tracing},
+    EndpointExt, Route, Server,
 };
-use serde::{Deserialize, Serialize};
+use poem_openapi::{payload::Json, OpenApi, OpenApiService, Object, param::Query};
 use std::sync::Arc;
-use tower_http::{
-    cors::CorsLayer,
-    trace::TraceLayer,
-};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::icd_client::IcdClient;
 use crate::models::ApiResponse;
 
-#[derive(Serialize, Deserialize)]
+#[derive(Debug, Object)]
 struct HealthResponse {
+    /// Status of the service
     status: String,
+    /// Additional message
     message: String,
 }
 
-async fn health_check() -> Json<HealthResponse> {
-    tracing::info!("Health check endpoint called");
-    Json(HealthResponse {
-        status: "ok".to_string(),
-        message: "Server is running".to_string(),
-    })
-}
-
-async fn hello() -> &'static str {
-    tracing::info!("Hello endpoint called");
-    "Hello, World!"
-}
-
-#[derive(Deserialize)]
-struct IcdQueryParams {
-    #[serde(default = "default_page_size")]
-    page_size: u32,
-    #[serde(default = "default_page_number")]
-    page_number: u32,
-}
-
-fn default_page_size() -> u32 {
-    100
-}
-
-fn default_page_number() -> u32 {
-    1
-}
-
-#[derive(Clone)]
-struct AppState {
+struct Api {
     icd_client: Arc<IcdClient>,
 }
 
-async fn get_icd_codes(
-    axum::extract::State(state): axum::extract::State<AppState>,
-    Query(params): Query<IcdQueryParams>,
-) -> Result<Json<ApiResponse>, StatusCode> {
-    let page_size = params.page_size.min(5000); // Cap at max 5000
+#[OpenApi]
+impl Api {
+    /// Get health status
+    #[oai(path = "/health", method = "get")]
+    async fn health_check(&self) -> Json<HealthResponse> {
+        tracing::info!("Health check endpoint called");
+        Json(HealthResponse {
+            status: "ok".to_string(),
+            message: "Server is running".to_string(),
+        })
+    }
 
-    tracing::info!(
-        "Fetching ICD codes: page {}, size {}",
-        params.page_number,
-        page_size
-    );
+    /// Get ICD-10 codes with pagination
+    ///
+    /// Fetches ICD-10 codes from the Norwegian Health Directorate API.
+    /// All codes include inactive codes (includeInactive=true is always set).
+    #[oai(path = "/api/icd10", method = "get")]
+    async fn get_icd_codes(
+        &self,
+        /// Page size (max 5000, default 100)
+        page_size: Query<Option<u32>>,
+        /// Page number (1-indexed, default 1)
+        page_number: Query<Option<u32>>,
+    ) -> poem_openapi::payload::Json<ApiResponse> {
+        let page_size = page_size.0.unwrap_or(100).min(5000);
+        let page_number = page_number.0.unwrap_or(1);
 
-    match state.icd_client.fetch_page(params.page_number, page_size).await {
-        Ok(response) => Ok(Json(response)),
-        Err(e) => {
-            tracing::error!("Failed to fetch ICD codes: {}", e);
-            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        tracing::info!(
+            "Fetching ICD codes: page {}, size {}",
+            page_number,
+            page_size
+        );
+
+        match self.icd_client.fetch_page(page_number, page_size).await {
+            Ok(response) => Json(response),
+            Err(e) => {
+                tracing::error!("Failed to fetch ICD codes: {}", e);
+                // Return empty response on error
+                Json(ApiResponse {
+                    data: vec![],
+                    total_pages: 0,
+                    total_records: 0,
+                    page_number: 0,
+                    page_size: 0,
+                    succeeded: false,
+                })
+            }
         }
     }
 }
@@ -91,28 +87,39 @@ async fn main() {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    // Create shared state
-    let state = AppState {
+    // Create API instance with ICD client
+    let api = Api {
         icd_client: Arc::new(IcdClient::new()),
     };
 
-    // Build our application with routes
-    let app = Router::new()
-        .route("/", get(hello))
-        .route("/health", get(health_check))
-        .route("/api/icd10", get(get_icd_codes))
-        .with_state(state)
-        .layer(TraceLayer::new_for_http())
-        .layer(CorsLayer::permissive());
+    // Create OpenAPI service
+    let api_service = OpenApiService::new(api, "ICD-10 API", "0.1.0")
+        .server("http://localhost:3000");
 
-    // Run the server
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
-        .await
-        .unwrap();
+    // Get the OpenAPI spec endpoints
+    let ui = api_service.swagger_ui();
+    let rapidoc = api_service.rapidoc();
+    let redoc = api_service.redoc();
+    let spec = api_service.spec_endpoint();
 
-    tracing::info!("Server listening on {}", listener.local_addr().unwrap());
+    // Build application with routes
+    let app = Route::new()
+        .nest("/", api_service)
+        .nest("/swagger", ui)
+        .nest("/rapidoc", rapidoc)
+        .nest("/redoc", redoc)
+        .nest("/spec", spec)
+        .with(Cors::new())
+        .with(Tracing);
 
-    axum::serve(listener, app)
+    tracing::info!("Server starting on http://0.0.0.0:3000");
+    tracing::info!("Swagger UI available at http://localhost:3000/swagger");
+    tracing::info!("RapiDoc available at http://localhost:3000/rapidoc");
+    tracing::info!("ReDoc available at http://localhost:3000/redoc");
+    tracing::info!("OpenAPI spec available at http://localhost:3000/spec");
+
+    Server::new(TcpListener::bind("0.0.0.0:3000"))
+        .run(app)
         .await
         .unwrap();
 }

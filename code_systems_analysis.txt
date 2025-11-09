@@ -1,0 +1,644 @@
+
+============================================================
+Analyzing: ICD10
+============================================================
+Total records: 22413
+Total pages: 5
+Progress: 5/5 pages
+Fetched 22413 records
+
+============================================================
+Field Analysis for ICD10
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                22413      100.00%  str
+nameNorwegian                            22413      100.00%  str
+active                                   22413      100.00%  bool
+statusChangeDate                         22413      100.00%  str
+hierarchyLevel                           22413      100.00%  int
+path                                     22413      100.00%  list
+isLeafNode                               22413      100.00%  bool
+reportableNpr                            22413      100.00%  bool
+compactCode                              22413      100.00%  str
+parentCode                               22413      100.00%  str
+validFrom                                22413      100.00%  str
+reportableNprStatus                      22078       98.51%  dict
+textMax60                                19806       88.37%  str
+additionalCode                           7116        31.75%  bool
+inclusion                                3968        17.70%  str
+nonSpecificCode                          2581        11.52%  str
+exclusion                                2052         9.16%  str
+starCode                                 943          4.21%  bool
+genderSpecificCode                       908          4.05%  str
+validTo                                  883          3.94%  str
+swordcodes                               388          1.73%  str
+notes                                    375          1.67%  str
+definition                               269          1.20%  str
+codeTip                                  229          1.02%  str
+additionalAtcCodeRecommended             139          0.62%  bool
+
+============================================================
+Summary for ICD10
+============================================================
+
+REQUIRED FIELDS (11):
+  - codeValue: str
+  - nameNorwegian: str
+  - active: bool
+  - statusChangeDate: str
+  - hierarchyLevel: int
+  - path: list
+  - isLeafNode: bool
+  - reportableNpr: bool
+  - compactCode: str
+  - parentCode: str
+  - validFrom: str
+
+OPTIONAL FIELDS (14):
+  - reportableNprStatus: dict (98.51%)
+  - textMax60: str (88.37%)
+  - additionalCode: bool (31.75%)
+  - inclusion: str (17.70%)
+  - nonSpecificCode: str (11.52%)
+  - exclusion: str (9.16%)
+  - starCode: bool (4.21%)
+  - genderSpecificCode: str (4.05%)
+  - validTo: str (3.94%)
+  - swordcodes: str (1.73%)
+  - notes: str (1.67%)
+  - definition: str (1.20%)
+  - codeTip: str (1.02%)
+  - additionalAtcCodeRecommended: bool (0.62%)
+
+============================================================
+Analyzing: ICPC2
+============================================================
+Total records: 1458
+Total pages: 1
+Fetched 1458 records
+
+============================================================
+Field Analysis for ICPC2
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                1458       100.00%  str
+nameNorwegian                            1458       100.00%  str
+active                                   1458       100.00%  bool
+statusChangeDate                         1458       100.00%  str
+hierarchyLevel                           1458       100.00%  int
+path                                     1458       100.00%  list
+sortIndex                                1458       100.00%  int
+isLeafNode                               1458       100.00%  bool
+validFrom                                1458       100.00%  str
+isEnrichedCode                           1458       100.00%  bool
+nonEnrichedIndex                         1458       100.00%  int
+nameEnglish                              1434        98.35%  str
+textMax60                                1387        95.13%  str
+moreInfo                                 692         47.46%  str
+inclusion                                504         34.57%  str
+exclusion                                475         32.58%  str
+
+============================================================
+Summary for ICPC2
+============================================================
+
+REQUIRED FIELDS (11):
+  - codeValue: str
+  - nameNorwegian: str
+  - active: bool
+  - statusChangeDate: str
+  - hierarchyLevel: int
+  - path: list
+  - sortIndex: int
+  - isLeafNode: bool
+  - validFrom: str
+  - isEnrichedCode: bool
+  - nonEnrichedIndex: int
+
+OPTIONAL FIELDS (5):
+  - nameEnglish: str (98.35%)
+  - textMax60: str (95.13%)
+  - moreInfo: str (47.46%)
+  - inclusion: str (34.57%)
+  - exclusion: str (32.58%)
+
+============================================================
+Analyzing: NKPK
+============================================================
+Total records: 13159
+Total pages: 3
+Fetched 13159 records
+
+============================================================
+Field Analysis for NKPK
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                13159      100.00%  str
+active                                   13159      100.00%  bool
+statusChangeDate                         13159      100.00%  str
+hierarchyLevel                           13159      100.00%  int
+path                                     13159      100.00%  list
+isLeafNode                               13159      100.00%  bool
+validFrom                                13159      100.00%  str
+nameNorwegian                            13147       99.91%  str
+sourceCodeSystem                         9670        73.49%  str
+textMax60                                9376        71.25%  str
+validTo                                  2201        16.73%  str
+notes                                    1628        12.37%  str
+inclusion                                975          7.41%  str
+exclusion                                880          6.69%  str
+genderSpecificCode                       611          4.64%  str
+additionalCode                           408          3.10%  bool
+
+============================================================
+Summary for NKPK
+============================================================
+
+REQUIRED FIELDS (7):
+  - codeValue: str
+  - active: bool
+  - statusChangeDate: str
+  - hierarchyLevel: int
+  - path: list
+  - isLeafNode: bool
+  - validFrom: str
+
+OPTIONAL FIELDS (9):
+  - nameNorwegian: str (99.91%)
+  - sourceCodeSystem: str (73.49%)
+  - textMax60: str (71.25%)
+  - validTo: str (16.73%)
+  - notes: str (12.37%)
+  - inclusion: str (7.41%)
+  - exclusion: str (6.69%)
+  - genderSpecificCode: str (4.64%)
+  - additionalCode: bool (3.10%)
+
+============================================================
+Analyzing: PHBU
+============================================================
+Total records: 22362
+Total pages: 5
+Progress: 5/5 pages
+Fetched 22362 records
+
+============================================================
+Field Analysis for PHBU
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                22362      100.00%  str
+active                                   22362      100.00%  bool
+statusChangeDate                         22362      100.00%  str
+hierarchyLevel                           22362      100.00%  int
+path                                     22362      100.00%  list
+isLeafNode                               22362      100.00%  bool
+reportableNpr                            22362      100.00%  bool
+compactCode                              22362      100.00%  str
+validFrom                                22362      100.00%  str
+nameNorwegian                            22360       99.99%  str
+reportableNprStatus                      21868       97.79%  dict
+parentCode                               20173       90.21%  str
+textMax60                                19596       87.63%  str
+additionalCode                           7063        31.58%  bool
+inclusion                                3944        17.64%  str
+nonSpecificCode                          2553        11.42%  str
+exclusion                                2055         9.19%  str
+genderSpecificCode                       896          4.01%  str
+validTo                                  887          3.97%  str
+starCode                                 881          3.94%  bool
+definition                               373          1.67%  str
+notes                                    372          1.66%  str
+swordcodes                               334          1.49%  str
+codeTip                                  228          1.02%  str
+additionalAtcCodeRecommended             139          0.62%  bool
+subterm                                  1            0.00%  str
+
+============================================================
+Summary for PHBU
+============================================================
+
+REQUIRED FIELDS (9):
+  - codeValue: str
+  - active: bool
+  - statusChangeDate: str
+  - hierarchyLevel: int
+  - path: list
+  - isLeafNode: bool
+  - reportableNpr: bool
+  - compactCode: str
+  - validFrom: str
+
+OPTIONAL FIELDS (17):
+  - nameNorwegian: str (99.99%)
+  - reportableNprStatus: dict (97.79%)
+  - parentCode: str (90.21%)
+  - textMax60: str (87.63%)
+  - additionalCode: bool (31.58%)
+  - inclusion: str (17.64%)
+  - nonSpecificCode: str (11.42%)
+  - exclusion: str (9.19%)
+  - genderSpecificCode: str (4.01%)
+  - validTo: str (3.97%)
+  - starCode: bool (3.94%)
+  - definition: str (1.67%)
+  - notes: str (1.66%)
+  - swordcodes: str (1.49%)
+  - codeTip: str (1.02%)
+  - additionalAtcCodeRecommended: bool (0.62%)
+  - subterm: str (0.00%)
+
+============================================================
+Analyzing: NORPAT
+============================================================
+Total records: 8841
+Total pages: 2
+Fetched 8841 records
+
+============================================================
+Field Analysis for NORPAT
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                8841       100.00%  str
+active                                   8841       100.00%  bool
+statusChangeDate                         8841       100.00%  str
+hierarchyLevel                           8841       100.00%  int
+path                                     8841       100.00%  list
+isLeafNode                               8841       100.00%  bool
+validFrom                                8841       100.00%  str
+isApat                                   8841       100.00%  bool
+nameNorwegian                            8747        98.94%  str
+validTo                                  2110        23.87%  str
+replacedBy                               33           0.37%  str
+
+============================================================
+Summary for NORPAT
+============================================================
+
+REQUIRED FIELDS (8):
+  - codeValue: str
+  - active: bool
+  - statusChangeDate: str
+  - hierarchyLevel: int
+  - path: list
+  - isLeafNode: bool
+  - validFrom: str
+  - isApat: bool
+
+OPTIONAL FIELDS (3):
+  - nameNorwegian: str (98.94%)
+  - validTo: str (23.87%)
+  - replacedBy: str (0.37%)
+
+============================================================
+Analyzing: ANATOMISK
+============================================================
+Total records: 333
+Total pages: 1
+Fetched 333 records
+
+============================================================
+Field Analysis for ANATOMISK
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                333        100.00%  str
+nameNorwegian                            333        100.00%  str
+active                                   333        100.00%  bool
+statusChangeDate                         333        100.00%  str
+validFrom                                333        100.00%  str
+validTo                                  37          11.11%  str
+lastChangeDate                           23           6.91%  str
+
+============================================================
+Summary for ANATOMISK
+============================================================
+
+REQUIRED FIELDS (5):
+  - codeValue: str
+  - nameNorwegian: str
+  - active: bool
+  - statusChangeDate: str
+  - validFrom: str
+
+OPTIONAL FIELDS (2):
+  - validTo: str (11.11%)
+  - lastChangeDate: str (6.91%)
+
+============================================================
+Analyzing: NLK
+============================================================
+Total records: 11396
+Total pages: 3
+Fetched 11396 records
+
+============================================================
+Field Analysis for NLK
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                11396      100.00%  str
+nameNorwegian                            11396      100.00%  str
+active                                   11396      100.00%  bool
+statusChangeDate                         11395       99.99%  str
+validFrom                                11395       99.99%  str
+subjectArea                              11395       99.99%  str
+system                                   10605       93.06%  str
+shortDefinition                          10604       93.05%  str
+component                                10604       93.05%  str
+propertyType                             10589       92.92%  str
+group                                    9803        86.02%  str
+lastChangeDate                           9424        82.70%  str
+propertyTypeSpecification                6726        59.02%  str
+unit                                     5895        51.73%  str
+componentSpecification                   3499        30.70%  str
+systemSpecification                      2540        22.29%  str
+validTo                                  1716        15.06%  str
+replacedBy                               1226        10.76%  str
+secondarySubjectArea                     474          4.16%  str
+nameEnglish                              1            0.01%  str
+
+============================================================
+Summary for NLK
+============================================================
+
+REQUIRED FIELDS (3):
+  - codeValue: str
+  - nameNorwegian: str
+  - active: bool
+
+OPTIONAL FIELDS (17):
+  - statusChangeDate: str (99.99%)
+  - validFrom: str (99.99%)
+  - subjectArea: str (99.99%)
+  - system: str (93.06%)
+  - shortDefinition: str (93.05%)
+  - component: str (93.05%)
+  - propertyType: str (92.92%)
+  - group: str (86.02%)
+  - lastChangeDate: str (82.70%)
+  - propertyTypeSpecification: str (59.02%)
+  - unit: str (51.73%)
+  - componentSpecification: str (30.70%)
+  - systemSpecification: str (22.29%)
+  - validTo: str (15.06%)
+  - replacedBy: str (10.76%)
+  - secondarySubjectArea: str (4.16%)
+  - nameEnglish: str (0.01%)
+
+============================================================
+Analyzing: PROVEMATERIALE
+============================================================
+Total records: 242
+Total pages: 1
+Fetched 242 records
+
+============================================================
+Field Analysis for PROVEMATERIALE
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                242        100.00%  str
+nameNorwegian                            242        100.00%  str
+active                                   242        100.00%  bool
+statusChangeDate                         242        100.00%  str
+validFrom                                242        100.00%  str
+lastChangeDate                           31          12.81%  str
+validTo                                  27          11.16%  str
+replacedBy                               3            1.24%  str
+
+============================================================
+Summary for PROVEMATERIALE
+============================================================
+
+REQUIRED FIELDS (5):
+  - codeValue: str
+  - nameNorwegian: str
+  - active: bool
+  - statusChangeDate: str
+  - validFrom: str
+
+OPTIONAL FIELDS (3):
+  - lastChangeDate: str (12.81%)
+  - validTo: str (11.16%)
+  - replacedBy: str (1.24%)
+
+============================================================
+Analyzing: UNDERSOKELSESMETODE
+============================================================
+Total records: 99
+Total pages: 1
+Fetched 99 records
+
+============================================================
+Field Analysis for UNDERSOKELSESMETODE
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                99         100.00%  str
+nameNorwegian                            99         100.00%  str
+active                                   99         100.00%  bool
+statusChangeDate                         99         100.00%  str
+validFrom                                99         100.00%  str
+lastChangeDate                           4            4.04%  str
+
+============================================================
+Summary for UNDERSOKELSESMETODE
+============================================================
+
+REQUIRED FIELDS (5):
+  - codeValue: str
+  - nameNorwegian: str
+  - active: bool
+  - statusChangeDate: str
+  - validFrom: str
+
+OPTIONAL FIELDS (1):
+  - lastChangeDate: str (4.04%)
+
+============================================================
+Analyzing: TEKSTLIGERESULTATVERDIER
+============================================================
+Total records: 76
+Total pages: 1
+Fetched 76 records
+
+============================================================
+Field Analysis for TEKSTLIGERESULTATVERDIER
+============================================================
+Field                                    Present    %        Type
+---------------------------------------- ---------- -------- --------------------
+codeValue                                76         100.00%  str
+nameNorwegian                            76         100.00%  str
+active                                   76         100.00%  bool
+statusChangeDate                         76         100.00%  str
+validFrom                                76         100.00%  str
+lastChangeDate                           16          21.05%  str
+validTo                                  10          13.16%  str
+replacedBy                               10          13.16%  str
+
+============================================================
+Summary for TEKSTLIGERESULTATVERDIER
+============================================================
+
+REQUIRED FIELDS (5):
+  - codeValue: str
+  - nameNorwegian: str
+  - active: bool
+  - statusChangeDate: str
+  - validFrom: str
+
+OPTIONAL FIELDS (3):
+  - lastChangeDate: str (21.05%)
+  - validTo: str (13.16%)
+  - replacedBy: str (13.16%)
+
+
+================================================================================
+CROSS-SYSTEM COMPARISON
+================================================================================
+System                    Records    Required   Optional
+------------------------- ---------- ---------- ----------
+ICD10                     22413      11         14
+ICPC2                     1458       11         5
+NKPK                      13159      7          9
+PHBU                      22362      9          17
+NORPAT                    8841       8          3
+ANATOMISK                 333        5          2
+NLK                       11396      3          17
+PROVEMATERIALE            242        5          3
+UNDERSOKELSESMETODE       99         5          1
+TEKSTLIGERESULTATVERDIER  76         5          3
+
+
+================================================================================
+SAMPLE RECORDS
+================================================================================
+
+ICD10:
+{
+  "codeValue": "ICD-10",
+  "nameNorwegian": "Den internasjonale statistiske klassifikasjonen av sykdommer og beslektede helseproblemer",
+  "active": true,
+  "statusChangeDate": "1999-01-01T00:00:00.000",
+  "hierarchyLevel": -1,
+  "path": [
+    "ICD-10"
+  ],
+  "isLeafNode": false,
+  "reportableNpr": false,
+  "compactCode": "ICD-10",
+  "parentCode": "ICD-10",
+  "validFrom": "1999-01-01T00:00:00.000"
+}
+
+ICPC2:
+{
+  "codeValue": "ICPC-2",
+  "nameNorwegian": "Den internasjonale klassifikasjonen for primærhelsetjenesten - v2",
+  "nameEnglish": "International Classification of Primary Care - v2",
+  "active": true,
+  "statusChangeDate": "2002-03-01T00:00:00.000",
+  "hierarchyLevel": -1,
+  "path": [
+    "ICPC-2"
+  ],
+  "sortIndex": 0,
+  "isLeafNode": false,
+  "validFrom": "2002-03-01T00:00:00.000",
+  "isEnrichedCode": false,
+  "nonEnrichedIndex": 0
+}
+
+NKPK:
+{
+  "codeValue": "NCMP-NCSP-NCRP",
+  "nameNorwegian": "Norsk klinisk prosedyrekodeverk (NKPK)",
+  "active": true,
+  "statusChangeDate": "2016-01-01T00:00:00.000",
+  "hierarchyLevel": -1,
+  "path": [
+    "NCMP-NCSP-NCRP"
+  ],
+  "isLeafNode": false,
+  "validFrom": "2016-01-01T00:00:00.000"
+}
+
+PHBU:
+{
+  "codeValue": "PHBU",
+  "nameNorwegian": "Multiaksial klassifikasjon i psykisk helsevern for barn og unge",
+  "active": true,
+  "statusChangeDate": "2008-01-01T00:00:00.000",
+  "hierarchyLevel": -1,
+  "path": [
+    "PHBU"
+  ],
+  "isLeafNode": false,
+  "reportableNpr": false,
+  "compactCode": "PHBU",
+  "validFrom": "2008-01-01T00:00:00.000"
+}
+
+NORPAT:
+{
+  "codeValue": "NORPAT",
+  "nameNorwegian": "Norsk patologikodeverk med aktivitetskoder",
+  "active": true,
+  "statusChangeDate": "2015-11-03T00:00:00.000",
+  "hierarchyLevel": -1,
+  "path": [
+    "NORPAT"
+  ],
+  "isLeafNode": false,
+  "validFrom": "2015-11-03T00:00:00.000",
+  "isApat": false
+}
+
+ANATOMISK:
+{
+  "codeValue": "8352",
+  "nameNorwegian": "Anatomisk lokalisasjon",
+  "active": true,
+  "statusChangeDate": "2014-04-23T00:00:00.000",
+  "validFrom": "2014-04-23T00:00:00.000"
+}
+
+NLK:
+{
+  "codeValue": "NLK",
+  "nameNorwegian": "Norsk laboratoriekodeverk",
+  "nameEnglish": "Norsk laboratoriekodeverk",
+  "active": true
+}
+
+PROVEMATERIALE:
+{
+  "codeValue": "8351",
+  "nameNorwegian": "Prøvemateriale",
+  "active": true,
+  "statusChangeDate": "2014-04-23T00:00:00.000",
+  "validFrom": "2014-04-23T00:00:00.000"
+}
+
+UNDERSOKELSESMETODE:
+{
+  "codeValue": "8354",
+  "nameNorwegian": "Undersøkelsesmetode",
+  "active": true,
+  "statusChangeDate": "2023-06-15T00:00:00.000",
+  "validFrom": "2023-06-15T00:00:00.000"
+}
+
+TEKSTLIGERESULTATVERDIER:
+{
+  "codeValue": "8340",
+  "nameNorwegian": "Tekstlige resultatverdier",
+  "active": true,
+  "statusChangeDate": "2020-12-18T00:00:00.000",
+  "validFrom": "2020-12-18T00:00:00.000"
+}

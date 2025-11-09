@@ -1,15 +1,15 @@
-use crate::models::{ApiResponse, IcdCode};
+use crate::models::ApiResponse;
 use std::sync::Arc;
 
-const MAX_PAGE_SIZE: u32 = 5000;
+const FAT_API_MAX_PAGE_SIZE: u32 = 5000;
 const MAX_CONCURRENT_REQUESTS: usize = 10;
 
-pub struct IcdClient {
+pub struct CodeSystemClient {
     client: reqwest::Client,
     base_url: String,
 }
 
-impl IcdClient {
+impl CodeSystemClient {
     pub fn new(base_url: String) -> Self {
         Self {
             client: reqwest::Client::builder()
@@ -38,9 +38,9 @@ impl IcdClient {
         Ok(response)
     }
 
-    pub async fn fetch_all_codes(&self) -> Result<Vec<IcdCode>, reqwest::Error> {
+    pub async fn fetch_all_codes(&self) -> Result<Vec<serde_json::Value>, reqwest::Error> {
         // First fetch to get metadata
-        let first_page = self.fetch_page(1, MAX_PAGE_SIZE).await?;
+        let first_page = self.fetch_page(1, FAT_API_MAX_PAGE_SIZE).await?;
         let total_pages = first_page.total_pages;
         let total_records = first_page.total_records as usize;
 
@@ -73,7 +73,7 @@ impl IcdClient {
                 let task = tokio::spawn(async move {
                     let url = format!(
                         "{}?includeInactive=true&pageSize={}&pageNumber={}",
-                        base_url, MAX_PAGE_SIZE, page
+                        base_url, FAT_API_MAX_PAGE_SIZE, page
                     );
                     client.get(&url).send().await?.json::<ApiResponse>().await
                 });
@@ -100,7 +100,7 @@ impl IcdClient {
             tracing::info!("Progress: {}/{} pages fetched", chunk_end.min(total_pages), total_pages);
         }
 
-        tracing::info!("Successfully fetched {} ICD codes", all_codes.len());
+        tracing::info!("Successfully fetched {} codes from {}", all_codes.len(), self.base_url);
         Ok(all_codes)
     }
 }

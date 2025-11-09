@@ -1,3 +1,3 @@
-mod icd_client;
+mod code_system_client;
 
-pub use icd_client::IcdClient;
+pub use code_system_client::CodeSystemClient;

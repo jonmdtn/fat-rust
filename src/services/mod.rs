@@ -1,3 +1,3 @@
 mod cache;
 
-pub use cache::{CacheState, IcdCache};
+pub use cache::{CacheState, CodeSystemCache};

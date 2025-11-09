@@ -1,8 +1,9 @@
 use fat_rust::{
     api::Api,
-    client::IcdClient,
+    client::CodeSystemClient,
     config::Config,
-    services::IcdCache,
+    models::CodeSystem,
+    services::CodeSystemCache,
 };
 use poem::{
     listener::TcpListener,
@@ -10,6 +11,7 @@ use poem::{
     EndpointExt, Route, Server,
 };
 use poem_openapi::OpenApiService;
+use std::collections::HashMap;
 use std::sync::Arc;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -27,23 +29,22 @@ async fn main() {
     // Load configuration
     let config = Config::from_env();
 
-    // Create ICD client and cache
-    let client = Arc::new(IcdClient::new(config.icd_api_url.clone()));
-    let cache = IcdCache::new(client);
+    // Create caches for all code systems (lazy loading on first request)
+    let mut caches = HashMap::new();
 
-    // Start background task to load cache
-    let cache_clone = cache.clone();
-    tokio::spawn(async move {
-        if let Err(e) = cache_clone.load_all().await {
-            tracing::error!("Failed to load cache on startup: {}", e);
-        }
-    });
+    for code_system in CodeSystem::all() {
+        let url = format!("{}/{}", config.fat_api_base_url, code_system.as_api_path());
+        let client = Arc::new(CodeSystemClient::new(url));
+        let cache = CodeSystemCache::new(client, code_system);
+        caches.insert(code_system, cache);
+        tracing::info!("Initialized cache for {} (will load on first request)", code_system);
+    }
 
     // Create API instance
-    let api = Api { cache };
+    let api = Api { caches };
 
     // Create OpenAPI service
-    let api_service = OpenApiService::new(api, "ICD-10 API", "0.1.0")
+    let api_service = OpenApiService::new(api, "FAT Code Systems API", "0.1.0")
         .server(format!("http://{}", config.server_addr));
 
     // Get the OpenAPI spec endpoints

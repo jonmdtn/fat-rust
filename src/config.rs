@@ -3,7 +3,7 @@ use std::net::SocketAddr;
 #[derive(Clone, Debug)]
 pub struct Config {
     pub server_addr: SocketAddr,
-    pub icd_api_url: String,
+    pub fat_api_base_url: String,
 }
 
 impl Config {
@@ -18,12 +18,12 @@ impl Config {
             .parse()
             .expect("Invalid server address");
 
-        let icd_api_url = std::env::var("ICD_API_URL")
-            .unwrap_or_else(|_| "https://fat.kote.helsedirektoratet.no/api/code-systems/ICD10".to_string());
+        let fat_api_base_url = std::env::var("FAT_API_BASE_URL")
+            .unwrap_or_else(|_| "https://fat.kote.helsedirektoratet.no/api/code-systems".to_string());
 
         Self {
             server_addr,
-            icd_api_url,
+            fat_api_base_url,
         }
     }
 }

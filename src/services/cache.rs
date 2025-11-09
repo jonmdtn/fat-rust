@@ -1,28 +1,33 @@
-use crate::client::IcdClient;
-use crate::models::IcdCode;
+use crate::client::CodeSystemClient;
+use crate::models::CodeSystem;
 use std::sync::Arc;
-use tokio::sync::RwLock;
+use tokio::sync::{RwLock, Mutex};
 
 #[derive(Debug, Clone)]
 pub enum CacheState {
+    Uninitialized,
     Loading,
     Ready,
     Error(String),
 }
 
 #[derive(Clone)]
-pub struct IcdCache {
+pub struct CodeSystemCache {
     state: Arc<RwLock<CacheState>>,
-    data: Arc<RwLock<Vec<IcdCode>>>,
-    client: Arc<IcdClient>,
+    data: Arc<RwLock<Vec<serde_json::Value>>>,
+    client: Arc<CodeSystemClient>,
+    code_system: CodeSystem,
+    load_lock: Arc<Mutex<()>>,
 }
 
-impl IcdCache {
-    pub fn new(client: Arc<IcdClient>) -> Self {
+impl CodeSystemCache {
+    pub fn new(client: Arc<CodeSystemClient>, code_system: CodeSystem) -> Self {
         Self {
-            state: Arc::new(RwLock::new(CacheState::Loading)),
+            state: Arc::new(RwLock::new(CacheState::Uninitialized)),
             data: Arc::new(RwLock::new(Vec::new())),
             client,
+            code_system,
+            load_lock: Arc::new(Mutex::new(())),
         }
     }
 
@@ -34,7 +39,48 @@ impl IcdCache {
         matches!(*self.state.read().await, CacheState::Ready)
     }
 
-    pub async fn get_paginated(&self, page_number: u32, page_size: u32) -> Option<(Vec<IcdCode>, u32, u32)> {
+    /// Ensure the cache is loaded, loading it on first request if needed
+    pub async fn ensure_loaded(&self) -> Result<(), String> {
+        // Fast path: already ready
+        {
+            let state = self.state.read().await;
+            if matches!(*state, CacheState::Ready) {
+                return Ok(());
+            }
+        }
+
+        // Acquire lock to prevent concurrent loads
+        let _lock = self.load_lock.lock().await;
+
+        // Check again after acquiring lock (double-check pattern)
+        {
+            let state = self.state.read().await;
+            match *state {
+                CacheState::Ready => return Ok(()),
+                CacheState::Loading => {
+                    // Another task is loading, this shouldn't happen with the lock
+                    // but handle it anyway
+                    drop(state);
+                    return Err("Cache is currently loading".to_string());
+                }
+                CacheState::Error(ref e) => {
+                    let err = e.clone();
+                    drop(state);
+                    return Err(err);
+                }
+                CacheState::Uninitialized => {
+                    // Drop the read lock before we start loading
+                    drop(state);
+                }
+            }
+        }
+
+        // We need to load
+        tracing::info!("First request for {}, loading cache", self.code_system);
+        self.load_all().await
+    }
+
+    pub async fn get_paginated(&self, page_number: u32, page_size: u32) -> Option<(Vec<serde_json::Value>, u32, u32)> {
         let data = self.data.read().await;
         let total_records = data.len() as u32;
 
@@ -57,8 +103,8 @@ impl IcdCache {
         Some((page_data, total_pages, total_records))
     }
 
-    pub async fn load_all(&self) -> Result<(), String> {
-        tracing::info!("Starting to load all ICD-10 codes into cache");
+    async fn load_all(&self) -> Result<(), String> {
+        tracing::info!("Starting to load all {} codes into cache", self.code_system);
 
         *self.state.write().await = CacheState::Loading;
 
@@ -68,11 +114,11 @@ impl IcdCache {
                 *self.data.write().await = all_codes;
                 *self.state.write().await = CacheState::Ready;
 
-                tracing::info!("Successfully loaded {} ICD-10 codes into cache", total_count);
+                tracing::info!("Successfully loaded {} {} codes into cache", total_count, self.code_system);
                 Ok(())
             }
             Err(e) => {
-                let error_msg = format!("Failed to load ICD-10 codes: {}", e);
+                let error_msg = format!("Failed to load {} codes: {}", self.code_system, e);
                 tracing::error!("{}", error_msg);
                 *self.state.write().await = CacheState::Error(error_msg.clone());
                 Err(error_msg)
@@ -81,7 +127,7 @@ impl IcdCache {
     }
 
     pub async fn refresh(&self) -> Result<(), String> {
-        tracing::info!("Refreshing ICD-10 cache");
+        tracing::info!("Refreshing {} cache", self.code_system);
 
         match self.client.fetch_all_codes().await {
             Ok(all_codes) => {
@@ -91,11 +137,11 @@ impl IcdCache {
                 *self.data.write().await = all_codes;
                 *self.state.write().await = CacheState::Ready;
 
-                tracing::info!("Successfully refreshed cache with {} ICD-10 codes", total_count);
+                tracing::info!("Successfully refreshed cache with {} {} codes", total_count, self.code_system);
                 Ok(())
             }
             Err(e) => {
-                let error_msg = format!("Failed to refresh cache: {}", e);
+                let error_msg = format!("Failed to refresh {} cache: {}", self.code_system, e);
                 tracing::error!("{}", error_msg);
                 // Keep old data, just update state to show error
                 Err(error_msg)

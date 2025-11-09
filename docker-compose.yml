@@ -8,5 +8,9 @@ services:
       - HOST=0.0.0.0
       - PORT=3000
     restart: unless-stopped
-    mem_limit: 1g
-    memswap_limit: 1g
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"    # simulate constrained CPU
+          memory: 512m  # profile 1: Azure Functions Linux Consumption Plan
+    memswap_limit: 512m  # no swap, fail fast like serverless

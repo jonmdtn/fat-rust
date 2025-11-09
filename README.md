@@ -53,6 +53,6 @@ cargo run --bin load_test -- --help
 # With smaller page sizes: cargo run --bin load_test -- --max-page-size 5000
 ```
 
-The perf/load helpers are thin wrappers around the Python scripts (`perf_test.py`, `load_test.py`) and require `python3` plus the script-specific dependencies (`requests`, `httpx`, optional `psutil`).
+The perf/load helpers are thin wrappers around the Python scripts in `scripts/` and require `python3` plus the script-specific dependencies (`requests`, `httpx`, optional `psutil`).
 
 Tracing is already wired up via `tracing`/`tracing-subscriber`; set `RUST_LOG` when debugging cache behavior.

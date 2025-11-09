@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::process::{Command, exit};
 
 fn main() {
-    let script = project_root().join("load_test.py");
+    let script = project_root().join("scripts/load_test.py");
     if !script.exists() {
         eprintln!("load_test.py not found at {}", script.display());
         exit(1);

@@ -23,6 +23,8 @@ CODE_SYSTEMS = [
 def fetch_page(code_system, page_number, page_size=5000):
     """Fetch a single page from the API"""
     url = f"{BASE_URL}/{code_system}?includeInactive=true&pageSize={page_size}&pageNumber={page_number}"
+    if code_system == "ICPC2":
+        url += "&includeIcpc2b=true"
     with urllib.request.urlopen(url) as response:
         return json.loads(response.read().decode())
 
